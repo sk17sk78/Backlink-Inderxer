@@ -6,6 +6,7 @@ import { WorkerQueue } from '../services/workerQueue.js';
 import { authenticate, requireActiveTrial } from '../middleware/authMiddleware.js';
 import { getDatabase } from '../db/database.js';
 
+
 const router = express.Router();
 
 // ================= AUTH ROUTES =================
@@ -78,7 +79,7 @@ router.get('/auth/me', authenticate, (req, res) => {
 router.get('/health', (req, res) => {
   const db = getDatabase();
   const queueStats = db.prepare(`
-    SELECT 
+    SELECT
       SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END) as queued,
       SUM(CASE WHEN status = 'processing' THEN 1 ELSE 0 END) as processing
     FROM urls
@@ -179,7 +180,7 @@ router.get('/campaigns/:id/export.csv', authenticate, (req, res) => {
 
     const urls = CampaignService.getCampaignUrls(req.params.id, req.user.id, 10000, 0);
     const header = ['ID', 'Target URL', 'Anchor Text', 'Status', 'Scheduled At', 'Last Crawled At', 'Engines Executed', 'Page Title', 'Canonical URL'];
-    
+
     const rows = (urls || []).map(u => {
       let title = '';
       let canonical = '';
@@ -260,10 +261,10 @@ router.get('/crawler-hits', authenticate, (req, res) => {
   try {
     const db = getDatabase();
     const hits = db.prepare(`
-      SELECT ch.*, c.title as campaign_title 
+      SELECT ch.*, c.title as campaign_title
       FROM crawler_hits ch
       LEFT JOIN campaigns c ON ch.campaign_id = c.id
-      ORDER BY ch.created_at DESC 
+      ORDER BY ch.created_at DESC
       LIMIT 100
     `).all();
     res.json({ hits });
